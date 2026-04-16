@@ -1,0 +1,24 @@
+V18.3 integrated UX/report/state update
+
+- Report.html
+  - Moved Summary section to the end of the report.
+  - Removed standalone large Combined map / Combined quant sections.
+  - Map/Quant gallery figures are now embedded as individual image files in the HTML report.
+  - Added PCA component spectra image to the bundle when PCA is available.
+
+- Profile export
+  - Export selected profile image now exports the selected profile plot only, cropped from the visible figure when possible.
+  - Preserves on-screen tick layout and avoids exporting the entire profile dashboard as one PNG.
+
+- PCA UX
+  - Added completion popup after Apply PCA finishes.
+  - Added Show PCA Components button in the PCA section.
+  - PCA components are shown in the Profile tab and included in the analysis bundle.
+
+- Elements / fitting UI
+  - Moved line-manager-related controls upward between Show lines and fitting controls.
+  - Renamed Target fit source choices to Raw / Raw - Background.
+
+- Dataset/channel state persistence
+  - Preserves analysis range and X/Y axis entries when switching datasets/channels.
+  - Restores cached PCA settings/summary and display/filter state for revisited datasets.

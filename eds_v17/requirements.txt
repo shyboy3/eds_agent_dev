@@ -1,0 +1,7 @@
+numpy
+matplotlib
+hyperspy>=2.2.0
+h5py
+scipy
+openpyxl
+scikit-image
