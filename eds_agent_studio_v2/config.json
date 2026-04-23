@@ -1,0 +1,29 @@
+{
+  "_comment": "EDS Agent Studio V2 설정 파일. 경로는 절대경로 또는 상대경로(이 파일 기준).",
+
+  "paths": {
+    "eds_v18_engine": "",
+    "recipes_dir": "./data/recipes",
+    "vector_db_dir": "./data/vector_db",
+    "templates_dir": "./templates",
+    "reports_output_dir": "./data/reports",
+    "logs_dir": "./data/logs"
+  },
+
+  "llm": {
+    "ollama_url": "http://localhost:11435",
+    "ollama_model": "qwen3:32b"
+  },
+
+  "embedding": {
+    "model": "paraphrase-multilingual-MiniLM-L12-v2",
+    "_note": "sentence-transformers 모델명. 변경 시 벡터 재계산 필요."
+  },
+
+  "ui": {
+    "start_window_width": 700,
+    "start_window_height": 520,
+    "expert_window_width": 1900,
+    "expert_window_height": 1300
+  }
+}

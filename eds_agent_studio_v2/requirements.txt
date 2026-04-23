@@ -1,0 +1,27 @@
+# EDS Agent Studio V2 - Python 의존성
+# Python 3.9+ 권장
+
+# ── 기존 eds_v1872 의존성 (엔진이 이미 사용 중이면 생략 가능) ──
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
+Pillow>=10.0
+openpyxl>=3.1
+
+# ── Agent Studio V2 고유 의존성 ──
+
+# Ollama HTTP 클라이언트
+requests>=2.31
+
+# 레시피 벡터 DB
+chromadb>=0.5.0
+
+# 임베딩 모델
+sentence-transformers>=2.5.0
+# torch는 sentence-transformers가 자동으로 끌어옴. GPU 가속 원하면 CUDA 버전 설치.
+
+# HTML 리포트 템플릿
+Jinja2>=3.1
+
+# PPT 리포트 템플릿
+python-pptx>=0.6.21

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>Detailed EDS Report - {{ name }}</title>
+<style>
+  body { font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+         max-width: 1100px; margin: 20px auto; padding: 20px; color: #222; }
+  h1 { color: #1a3e5c; border-bottom: 3px double #1a3e5c; padding-bottom: 8px; }
+  h2 { color: #2c5f8d; margin-top: 28px; }
+  h3 { color: #4a90d9; }
+  .header-info { background: linear-gradient(135deg, #eef2f7, #d6e0f0);
+                 padding: 20px; border-radius: 8px; margin: 16px 0; }
+  .header-info table { width: 100%; border: none; }
+  .header-info td { border: none; padding: 4px 8px; }
+  .header-info td:first-child { font-weight: bold; width: 140px; color: #1a3e5c; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th, td { border: 1px solid #ccc; padding: 8px 12px; }
+  th { background: #2c5f8d; color: white; }
+  tr:nth-child(even) { background: #f8f9fb; }
+  .image-section { margin: 20px 0; padding: 14px; background: #fafbfc;
+                   border: 1px solid #e0e0e0; border-radius: 6px; }
+  .image-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .image-card { background: white; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+  .image-card img { width: 100%; height: auto; display: block; }
+  .image-card .caption { font-size: 0.88em; color: #555; margin-top: 8px;
+                         padding-top: 6px; border-top: 1px solid #eee; }
+  pre { background: #f5f5f5; padding: 10px; border-radius: 4px;
+        font-size: 0.85em; overflow-x: auto; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px;
+           background: #4a90d9; color: white; font-size: 0.85em; margin-right: 4px; }
+  .footer { margin-top: 40px; padding-top: 16px; border-top: 2px solid #ddd;
+            color: #888; font-size: 0.85em; text-align: center; }
+</style>
+</head>
+<body>
+
+<h1>Detailed EDS Analysis Report</h1>
+<h2 style="border:none;padding:0;margin-top:0">{{ name }}</h2>
+
+<div class="header-info">
+  <table>
+    <tr><td>Recipe ID</td><td>{{ recipe_id }}</td></tr>
+    <tr><td>Author</td><td>{{ author or "-" }}</td></tr>
+    <tr><td>Created</td><td>{{ created }}</td></tr>
+    <tr><td>Generated</td><td>{{ generated_at }}</td></tr>
+    <tr><td>Source</td><td>{{ source_file }} ({{ dataset_type }})</td></tr>
+    <tr><td>Elements</td>
+      <td>
+        {% for e in target_elements %}<span class="badge">{{ e }}</span>{% endfor %}
+        {% if background_elements %}
+        <br><small>Background: {{ background_elements | join(", ") }}</small>
+        {% endif %}
+      </td>
+    </tr>
+    {% if analysis_range %}
+    <tr><td>Analysis Range</td>
+      <td>{{ "%.3f"|format(analysis_range[0]) }} ~ {{ "%.3f"|format(analysis_range[1]) }} keV</td>
+    </tr>
+    {% endif %}
+  </table>
+</div>
+
+{% if description %}
+<h2>Description</h2>
+<p>{{ description }}</p>
+{% endif %}
+
+{% if images_b64.get("spectrum") %}
+<h2>Spectrum Analysis</h2>
+<div class="image-section">
+  <div class="image-card">
+    <img src="{{ images_b64['spectrum'] }}" alt="Spectrum">
+    <div class="caption">Processed spectrum with baseline correction and element fitting</div>
+  </div>
+</div>
+{% endif %}
+
+{% set map_images = images_b64.keys() | select("match", "map_") | list %}
+{% if map_images %}
+<h2>Element Maps</h2>
+<div class="image-section">
+  <h3>{{ map_images | length }} maps generated</h3>
+  <div class="image-grid">
+  {% for key in map_images %}
+    <div class="image-card">
+      <img src="{{ images_b64[key] }}" alt="{{ key }}">
+      <div class="caption">{{ key | replace("map_", "") | replace("_", " ") }}</div>
+    </div>
+  {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% set quant_images = images_b64.keys() | select("match", "quant_") | list %}
+{% if quant_images %}
+<h2>Quantification Maps</h2>
+<div class="image-section">
+  <div class="image-grid">
+  {% for key in quant_images %}
+    <div class="image-card">
+      <img src="{{ images_b64[key] }}" alt="{{ key }}">
+      <div class="caption">{{ key | replace("quant_", "") | replace("_", " ") }} (%)</div>
+    </div>
+  {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% set profile_images = images_b64.keys() | select("match", "profile") | list %}
+{% if profile_images %}
+<h2>Line Profiles</h2>
+<div class="image-section">
+  <div class="image-grid">
+  {% for key in profile_images %}
+    <div class="image-card">
+      <img src="{{ images_b64[key] }}" alt="{{ key }}">
+      <div class="caption">{{ key | replace("profile_", "") | replace("_", " ") }}</div>
+    </div>
+  {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if steps %}
+<h2>Processing Workflow</h2>
+<table>
+  <tr><th>Step</th><th>Action</th><th>Parameters</th></tr>
+  {% for s in steps %}
+  <tr>
+    <td>{{ s.order }}</td>
+    <td><strong>{{ s.action }}</strong></td>
+    <td><pre>{{ s.params | tojson(indent=2) }}</pre></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<div class="footer">
+  EDS Agent Studio V2 — Detailed Report<br>
+  Generated at {{ generated_at }}
+</div>
+
+</body>
+</html>

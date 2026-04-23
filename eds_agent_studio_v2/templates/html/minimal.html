@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>{{ name }}</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 800px; margin: 20px auto;
+         padding: 20px; color: #333; }
+  h1 { border-bottom: 2px solid #333; padding-bottom: 6px; }
+  .info { font-size: 0.9em; color: #666; margin-bottom: 20px; }
+  img { max-width: 100%; height: auto; margin: 10px 0; border: 1px solid #ddd; }
+  .section { margin: 20px 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+</style>
+</head>
+<body>
+
+<h1>{{ name }}</h1>
+<div class="info">
+  {{ author }} | {{ created }} | 생성: {{ generated_at }}<br>
+  Elements: {{ target_elements | join(", ") }}
+</div>
+
+{% if images_b64.get("spectrum") %}
+<div class="section">
+  <h3>Spectrum</h3>
+  <img src="{{ images_b64['spectrum'] }}">
+</div>
+{% endif %}
+
+{% set map_images = images_b64.keys() | select("match", "map_") | list %}
+{% if map_images %}
+<div class="section">
+  <h3>Element Maps</h3>
+  <div class="grid">
+  {% for key in map_images %}
+    <div>
+      <strong>{{ key | replace("map_", "") }}</strong>
+      <img src="{{ images_b64[key] }}">
+    </div>
+  {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+</body>
+</html>
